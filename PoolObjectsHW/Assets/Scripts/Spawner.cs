@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -13,14 +12,6 @@ public class Spawner : MonoBehaviour
 
     private Renderer _renderer;
     private ObjectPool<Cube> _pool;
-
-    public IEnumerator ReturnToPool(Cube cube)
-    {
-        cube.SetColor(Color.red);
-
-        yield return new WaitForSeconds(GetRandomLifeTime());
-        _pool.Release(cube);
-    }
 
     private void Awake()
     {
@@ -41,22 +32,20 @@ public class Spawner : MonoBehaviour
         InvokeRepeating(nameof(GetCube), 0f, _repeatRate);
     }
 
-    private float GetRandomLifeTime()
-    {
-        float minValue = 2;
-        float maxValue = 7;
-
-        return Random.Range(minValue, maxValue);
-    }
-
     private void ActionOnGet(Cube cube)
     {
-        cube.ResetTouchedPlatform();
+        cube.TouchedPlatforml += ReturnToPool;
         cube.transform.SetPositionAndRotation(GetRandomStartPosition(), Quaternion.identity);
         cube.SetColor(Color.white);
         cube.Rigitbody.angularVelocity = Vector3.zero;
         cube.Rigitbody.velocity = Vector3.zero;
         cube.gameObject.SetActive(true);
+    }
+
+    private void ReturnToPool(Cube cube)
+    {
+        cube.TouchedPlatforml -= ReturnToPool;
+        _pool.Release(cube);
     }
 
     private void GetCube()
